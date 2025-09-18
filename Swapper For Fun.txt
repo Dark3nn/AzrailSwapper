@@ -1,0 +1,259 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local lp = Players.LocalPlayer
+local playerGui = lp:WaitForChild("PlayerGui")
+
+-- GUI Oluştur
+local gui = Instance.new("ScreenGui")
+gui.Name = "AzrailSwapperGUI"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+-- Ana Frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 400, 0, 320)
+mainFrame.Position = UDim2.new(0.5, -200, 1.2, 0)
+mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Selectable = true
+mainFrame.Parent = gui
+
+-- Glow Efekti
+local glow = Instance.new("UIStroke", mainFrame)
+glow.Thickness = 2
+glow.Color = Color3.fromRGB(255, 0, 0)
+glow.Transparency = 0.5
+glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+
+-- Gradient Başlık
+local title = Instance.new("TextLabel", mainFrame)
+title.Size = UDim2.new(1, 0, 0, 50)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.Text = "AzrailSwapper"
+title.TextScaled = true
+title.Font = Enum.Font.GothamBlack
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BackgroundTransparency = 1
+
+local gradient = Instance.new("UIGradient", title)
+gradient.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 0, 0)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 0, 0)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 0, 0))
+}
+gradient.Rotation = 45
+
+-- Gradient animasyonu
+task.spawn(function()
+	while true do
+		local tween = TweenService:Create(gradient, TweenInfo.new(2, Enum.EasingStyle.Linear), {
+			Offset = Vector2.new(1, 0)
+		})
+		tween:Play()
+		tween.Completed:Wait()
+		gradient.Offset = Vector2.new(-1, 0)
+	end
+end)
+
+-- Giriş Animasyonu
+TweenService:Create(mainFrame, TweenInfo.new(1.2, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+	Position = UDim2.new(0.5, 0, 0.5, 0)
+}):Play()
+
+-- Hover Efekti
+mainFrame.MouseEnter:Connect(function()
+	mainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+end)
+mainFrame.MouseLeave:Connect(function()
+	mainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+end)
+
+-- Drag Sistemi
+local dragging, dragInput, dragStart, startPos
+mainFrame.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		dragging = true
+		dragStart = input.Position
+		startPos = mainFrame.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+mainFrame.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		dragInput = input
+	end
+end)
+
+UIS.InputChanged:Connect(function(input)
+	if input == dragInput and dragging then
+		local delta = input.Position - dragStart
+		local newPos = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		mainFrame.Position = mainFrame.Position:Lerp(newPos, 0.2)
+	end
+end)
+
+-- Kategori Butonları
+local knifeBtn = Instance.new("TextButton", mainFrame)
+knifeBtn.Size = UDim2.new(0, 100, 0, 40)
+knifeBtn.Position = UDim2.new(0, 10, 0, 60)
+knifeBtn.Text = "Bıçaklar"
+knifeBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+knifeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+knifeBtn.BorderSizePixel = 0
+
+local gloveBtn = Instance.new("TextButton", mainFrame)
+gloveBtn.Size = UDim2.new(0, 100, 0, 40)
+gloveBtn.Position = UDim2.new(0, 120, 0, 60)
+gloveBtn.Text = "Eldivenler"
+gloveBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+gloveBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+gloveBtn.BorderSizePixel = 0
+
+local rifleBtn = Instance.new("TextButton", mainFrame)
+rifleBtn.Size = UDim2.new(0, 100, 0, 40)
+rifleBtn.Position = UDim2.new(0, 230, 0, 60)
+rifleBtn.Text = "Rifleler"
+rifleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+rifleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+rifleBtn.BorderSizePixel = 0
+
+-- Paneller
+local knifePanel = Instance.new("Frame", mainFrame)
+knifePanel.Size = UDim2.new(0, 380, 0, 200)
+knifePanel.Position = UDim2.new(0, 10, 0, 110)
+knifePanel.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+knifePanel.Visible = false
+knifePanel.BorderSizePixel = 0
+
+local glovePanel = Instance.new("Frame", mainFrame)
+glovePanel.Size = UDim2.new(0, 380, 0, 200)
+glovePanel.Position = UDim2.new(0, 10, 0, 110)
+glovePanel.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+glovePanel.Visible = false
+glovePanel.BorderSizePixel = 0
+
+local riflePanel = Instance.new("Frame", mainFrame)
+riflePanel.Size = UDim2.new(0, 380, 0, 200)
+riflePanel.Position = UDim2.new(0, 10, 0, 110)
+riflePanel.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+riflePanel.Visible = false
+riflePanel.BorderSizePixel = 0
+
+-- Panel Geçişleri
+local function switchPanel(activeBtn, activePanel)
+	for _, panel in pairs({knifePanel, glovePanel, riflePanel}) do
+		panel.Visible = false
+	end
+	local glow = TweenService:Create(activeBtn, TweenInfo.new(0.3), {
+		BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+	})
+	glow:Play()
+	glow.Completed:Connect(function()
+		activeBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+		activePanel.Visible = true
+	end)
+end
+
+knifeBtn.MouseButton1Click:Connect(function()
+	switchPanel(knifeBtn, knifePanel)
+end)
+
+gloveBtn.MouseButton1Click:Connect(function()
+	switchPanel(gloveBtn, glovePanel)
+end)
+
+rifleBtn.MouseButton1Click:Connect(function()
+	switchPanel(rifleBtn, riflePanel)
+end)
+
+-- Bıçak Resmi ve Inject + Rarity FX
+local knifeImage = Instance.new("ImageButton", knifePanel)
+knifeImage.Size = UDim2.new(0, 100, 0, 100)
+knifeImage.Position = UDim2.new(0, 20, 0, 20)
+knifeImage.Image = "rbxassetid://71024769535911"
+knifeImage.Parent = knifePanel
+
+knifeImage.MouseButton1Click:Connect(function()
+	local char = lp.Character or lp.CharacterAdded:Wait()
+
+	if char:FindFirstChild("AzrailButterfly") then
+		char:FindFirstChild("AzrailButterfly"):Destroy()
+	end
+
+	local knife = Instance.new("Model")
+	knife.Name = "AzrailButterfly"
+
+	local body = Instance.new("MeshPart")
+	body.MeshId = "rbxassetid://436609362"
+	body.TextureID = "rbxassetid://72398446790888"
+	body.Name = "Body"
+	body.Size = Vector3.new(1,1,4)
+	body.Parent = knife
+
+	local left = Instance.new("MeshPart")
+	left.MeshId = "rbxassetid://436609237"
+	left.TextureID = "rbxassetid://72398446790888"
+	left.Name = "LeftHandle"
+	left.Size = Vector3.new(1,1,1)
+	left.Parent = knife
+
+	local right = Instance.new("MeshPart")
+	right.MeshId = "rbxassetid://436609310"
+	right.TextureID = "rbxassetid://72398446790888"
+	right.Name = "RightHandle"
+	right.Size = Vector3.new(1,1,1)
+	right.Parent = knife
+
+	local motorL = Instance.new("Motor6D")
+	motorL.Part0 = body
+	motorL.Part1 = left
+	motorL.C0 = CFrame.new(-0.5, 0, 0)
+	motorL.Parent = body
+
+	local motorR = Instance.new("Motor6D")
+	motorR.Part0 = body
+	motorR.Part1 = right
+	motorR.C0 = CFrame.new(0.5, 0, 0)
+	motorR.Parent = body
+
+	body.Anchored = false
+	body.CanCollide = false
+	body.CFrame = char.HumanoidRootPart.CFrame * CFrame.new(0, 0, -2)
+	knife.PrimaryPart = body
+	knife:SetPrimaryPartCFrame(body.CFrame)
+	knife.Parent = char
+
+	-- ✨ Rarity Popup Efekti
+	local popup = Instance.new("BillboardGui")
+	popup.Size = UDim2.new(0, 200, 0, 50)
+	popup.StudsOffset = Vector3.new(0, 3, 0)
+	popup.AlwaysOnTop = true
+	popup.Parent = char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
+
+	local text = Instance.new("TextLabel", popup)
+	text.Size = UDim2.new(1, 0, 1, 0)
+	text.BackgroundTransparency = 1
+	text.Text = "✨ LEGENDARY ✨"
+	text.TextColor3 = Color3.fromRGB(255, 215, 0)
+	text.TextScaled = true
+	text.Font = Enum.Font.GothamBold
+	text.TextStrokeTransparency = 0.5
+	text.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+
+	-- Fade-out animasyonu
+	TweenService:Create(text, TweenInfo.new(1.5), {TextTransparency = 1}):Play()
+	TweenService:Create(text, TweenInfo.new(1.5), {TextStrokeTransparency = 1}):Play()
+
+	-- Otomatik sil
+	delay(2, function()
+		popup:Destroy()
+	end)
+end)
